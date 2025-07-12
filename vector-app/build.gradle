@@ -1,4 +1,3 @@
-import com.android.build.OutputFile
 
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.firebase.appdistribution'
@@ -198,11 +197,11 @@ android {
             // assign different version code for each output
             def baseVariantVersion = variant.versionCode * 10
             variant.outputs.each { output ->
-                def baseAbiVersionCode = project.ext.abiVersionCodes.get(output.getFilter(OutputFile.ABI))
+                def baseAbiVersionCode = project.ext.abiVersionCodes.get(output.getFilter("ABI"))
                 // Known limitation: it does not modify the value in the BuildConfig.java generated file
                 // See https://issuetracker.google.com/issues/171133218
                 output.versionCodeOverride = baseVariantVersion + baseAbiVersionCode
-                print "ABI " + output.getFilter(OutputFile.ABI) + " \t-> VersionCode = " + output.versionCode + "\n"
+                print "ABI " + output.getFilter("ABI") + " \t-> VersionCode = " + output.versionCode + "\n"
                 output.outputFileName = output.outputFileName.replace("vector-app", "vector")
             }
         }
@@ -247,7 +246,7 @@ android {
         debug {
             applicationIdSuffix ".debug"
             signingConfig signingConfigs.debug
-            resValue "string", "app_name", "Element - dbg"
+            resValue "string", "app_name", "PRISM AP POLICE - dbg"
 
             if (project.hasProperty("coverage")) {
                 testCoverageEnabled = project.coverage == "true"
@@ -255,17 +254,11 @@ android {
         }
 
         release {
-            resValue "string", "app_name", "Element"
-            postprocessing {
-                // FIXME Set to true.
-                removeUnusedCode false
-                removeUnusedResources true
-                // We do not activate obfuscation as it makes it hard then to read crash reports, and it's a bit useless on an open source project :)
-                obfuscate false
-                optimizeCode true
-                proguardFiles 'proguard-rules.pro'
-            }
-            // signingConfig signingConfigs.release
+            resValue "string", "app_name", "PRISM AP POLICE"
+            minifyEnabled false  // Temporarily disabled for crash debugging
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
 
         nightly {

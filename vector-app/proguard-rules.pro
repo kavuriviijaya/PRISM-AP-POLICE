@@ -5,6 +5,51 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
+# Essential keep rules to prevent startup crashes
+-keep class im.vector.app.** { *; }
+-keep class im.vector.application.** { *; }
+-keep class org.matrix.android.sdk.** { *; }
+
+# Keep Application class
+-keep public class * extends android.app.Application
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.content.ContentProvider
+
+# Keep all Fragment classes
+-keep public class * extends androidx.fragment.app.Fragment
+-keep public class * extends android.app.Fragment
+
+# Keep Dagger/Hilt components
+-keep class dagger.** { *; }
+-keep class javax.inject.** { *; }
+-keep class **_HiltComponents$** { *; }
+-keep class **_Impl { *; }
+-keep class **Module { *; }
+-keep class **Module$** { *; }
+
+# Keep ViewBinding classes
+-keep class **.*Binding { *; }
+-keep class **.*Binding$* { *; }
+
+# Keep enum classes
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Keep Serializable classes
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    !static !transient <fields>;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:
@@ -94,3 +139,42 @@
 -dontwarn org.mozilla.javascript.**
 -dontwarn org.slf4j.**
 -dontwarn org.jspecify.annotations.NullMarked
+
+# R8 Optimization Rules for Element Android
+# Fix R8 NullPointerException issues
+-dontoptimize
+-dontobfuscate
+
+# Keep Facebook Fresco classes that cause R8 issues
+-keep class com.facebook.imagepipeline.** { *; }
+-keep class com.facebook.fresco.** { *; }
+-dontwarn com.facebook.imagepipeline.**
+
+# Keep Matrix SDK classes
+-keep class org.matrix.** { *; }
+-keep class im.vector.** { *; }
+
+# Keep WebRTC and native libraries
+-keep class org.webrtc.** { *; }
+-keep class org.jitsi.** { *; }
+
+# Keep all native methods and JNI
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
+
+# Keep enums
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Keep Parcelable implementations
+-keep class * implements android.os.Parcelable {
+    public static final android.os.Parcelable$Creator *;
+}
+
+# Additional safety rules for complex dependencies
+-keep class kotlinx.** { *; }
+-keep class kotlin.** { *; }
+-dontwarn kotlinx.**

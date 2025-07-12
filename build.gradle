@@ -337,29 +337,26 @@ tasks.withType(Test) {
 
 // Workaround to have KSP generated Kotlin code available in the IDE (for code completion)
 // Ref: https://github.com/airbnb/epoxy/releases/tag/5.0.0beta02
-subprojects { project ->
+subprojects { subproject ->
     afterEvaluate {
-        if (project.hasProperty("android")) {
-            android {
-                if (it instanceof com.android.build.gradle.LibraryExtension) {
-                    libraryVariants.all { variant ->
-                        def outputFolder = new File("build/generated/ksp/${variant.name}/kotlin")
-                        if (outputFolder.exists()) {
-                            variant.addJavaSourceFoldersToModel(outputFolder)
-                            android.sourceSets.getAt(variant.name).java {
-                                srcDir(outputFolder)
-                            }
-                        }
+        def android = subproject.extensions.findByName("android")
+        if (android != null) {
+            if (subproject.plugins.hasPlugin("com.android.library")) {
+                // Handle library modules
+                android.libraryVariants?.all { variant ->
+                    def outputFolder = new File(subproject.buildDir, "generated/ksp/${variant.name}/kotlin")
+                    if (outputFolder.exists()) {
+                        variant.addJavaSourceFoldersToModel(outputFolder)
+                        android.sourceSets.getByName(variant.name).java.srcDir(outputFolder)
                     }
-                } else if (it instanceof com.android.build.gradle.AppExtension) {
-                    applicationVariants.all { variant ->
-                        def outputFolder = new File("build/generated/ksp/${variant.name}/kotlin")
-                        if (outputFolder.exists()) {
-                            variant.addJavaSourceFoldersToModel(outputFolder)
-                            android.sourceSets.getAt(variant.name).java {
-                                srcDir(outputFolder)
-                            }
-                        }
+                }
+            } else if (subproject.plugins.hasPlugin("com.android.application")) {
+                // Handle application modules
+                android.applicationVariants?.all { variant ->
+                    def outputFolder = new File(subproject.buildDir, "generated/ksp/${variant.name}/kotlin")
+                    if (outputFolder.exists()) {
+                        variant.addJavaSourceFoldersToModel(outputFolder)
+                        android.sourceSets.getByName(variant.name).java.srcDir(outputFolder)
                     }
                 }
             }
