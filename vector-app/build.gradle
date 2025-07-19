@@ -36,7 +36,7 @@ ext.versionMinor = 6
 // Note: even values are reserved for regular release, odd values for hotfix release.
 // When creating a hotfix, you should decrease the value, since the current value
 // is the value for the next regular release.
-ext.versionPatch = 44
+ext.versionPatch = 45
 
 static def getGitTimestamp() {
     def cmd = 'git show -s --format=%ct'
@@ -142,7 +142,7 @@ android {
     compileSdk versions.compileSdk
 
     defaultConfig {
-        applicationId "im.vector.app"
+        applicationId "in.appolice.matrix.prism"
         // Set to API 21: see #405
         minSdk versions.minSdk
         targetSdk versions.targetSdk
@@ -247,6 +247,8 @@ android {
             applicationIdSuffix ".debug"
             signingConfig signingConfigs.debug
             resValue "string", "app_name", "PRISM AP POLICE - dbg"
+            resValue "string", "default_hs_url", "https://matrix-appolice.in"
+            resValue "string", "brand", "PRISM AP POLICE"
 
             if (project.hasProperty("coverage")) {
                 testCoverageEnabled = project.coverage == "true"
@@ -255,6 +257,8 @@ android {
 
         release {
             resValue "string", "app_name", "PRISM AP POLICE"
+            resValue "string", "default_hs_url", "https://matrix-appolice.in"
+            resValue "string", "brand", "PRISM AP POLICE"
             minifyEnabled false  // Temporarily disabled for crash debugging
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

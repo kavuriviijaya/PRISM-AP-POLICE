@@ -141,9 +141,11 @@
 -dontwarn org.jspecify.annotations.NullMarked
 
 # R8 Optimization Rules for Element Android
-# Fix R8 NullPointerException issues
--dontoptimize
--dontobfuscate
+# Conservative optimization settings for WSL stability
+-optimizations !code/simplification/arithmetic,!code/simplification/cast,!field/*,!class/merging/*
+-optimizationpasses 1
+-allowaccessmodification
+-dontpreverify
 
 # Keep Facebook Fresco classes that cause R8 issues
 -keep class com.facebook.imagepipeline.** { *; }
@@ -178,3 +180,29 @@
 -keep class kotlinx.** { *; }
 -keep class kotlin.** { *; }
 -dontwarn kotlinx.**
+
+# Kotlin Coroutines and Flow specific rules for R8 optimization
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-dontwarn kotlinx.coroutines.flow.**
+-keep class kotlinx.coroutines.flow.** { *; }
+
+# Prevent R8 from optimizing away Flow operators that cause hangs
+-keepclassmembers class kotlinx.coroutines.flow.** {
+    public ** collect(...);
+    public ** emit(...);
+}
+
+# Keep Room database classes that use Flow
+-keep class androidx.room.** { *; }
+-keep class ** extends androidx.room.RoomDatabase
+-dontwarn androidx.room.paging.**
+
+# DEX optimization - reduce method count and memory usage
+-overloadaggressively
+-repackageclasses ''
+-allowaccessmodification
+-printmapping mapping.txt
+
+# Aggressive class merging to reduce DEX size
+-optimizations !code/simplification/arithmetic,!field/*,!class/merging/*,!code/allocation/variable
